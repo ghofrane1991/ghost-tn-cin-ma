@@ -1,3 +1,3 @@
 # Roadmap
 
-- [ ] Connect the owner's Supabase project: fill `expo/lib/supabase-config.ts` (URL is set; waits on the publishable key from the owner), then check that the `media` table can be read with that key.
+- [ ] Owner's `media` table answers 200 with zero rows for the publishable key: waits on the owner to allow public read (RLS select policy) or add rows; then check the titles and posters show in the app.
