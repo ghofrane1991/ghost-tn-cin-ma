@@ -11,40 +11,28 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 export const hairline = StyleSheet.hairlineWidth;
 
 // Hex mirror of the RGB channels in global.css — change a token in both places.
-export const palette = {
-  light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
-    card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
-    primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
-    destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
-  },
-  dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
-  },
+// The app is used in the dark, so both appearances share the projection-room palette.
+const night = {
+  background: "#0a0b10",
+  foreground: "#f2f4f3",
+  card: "#14161d",
+  cardForeground: "#f2f4f3",
+  primary: "#8ff2c8",
+  primaryForeground: "#06140e",
+  secondary: "#1c1f28",
+  secondaryForeground: "#f2f4f3",
+  muted: "#1c1f28",
+  mutedForeground: "#9ba1a6",
+  destructive: "#ff6b5e",
+  destructiveForeground: "#1a0503",
+  border: "#262a33",
+  input: "#1a1d25",
 } as const;
+
+export const palette = { light: night, dark: night } as const;
+
+/** The poster-lettering face used for the wordmark and titles. */
+export const displayFont = "BebasNeue_400Regular";
 
 export type ColorScheme = keyof typeof palette;
 export type ThemeColors = (typeof palette)[ColorScheme];
