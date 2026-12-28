@@ -1,0 +1,34 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "GHOST TN Catalogue",
+        "subtitle": "Browse titles and details",
+        "description": "GHOST TN brings a catalogue of titles to your phone in a clean, dark and fast interface.\n\nOpen the app and the catalogue loads on the home screen. Pick any title to open its own page with its details.\n\nIf your connection drops, the app tells you clearly and lets you try again. If a title has been removed, you are informed right away, so you never wonder what happened.\n\nThe interface is built for smooth scrolling, subtle haptic feedback and polished visual effects.",
+        "keywords": [
+          "catalog",
+          "media",
+          "movies",
+          "series",
+          "explore",
+          "discover",
+          "library",
+          "watch",
+          "list",
+          "entertainment"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Ghost TN",
+        "shortDescription": "Browse the catalogue and open any title to see its details.",
+        "fullDescription": "Ghost TN is a mobile catalogue app that lets you browse titles and open a dedicated page for each one.\n\nWhen you launch it, the home screen loads the catalogue so you can scroll through the available titles. Tapping an entry opens its detail page, where you can find the information about that title.\n\nThe app handles problems gracefully. If the catalogue cannot load, a clear message asks you to check your connection and try again. If a title is no longer available, the page says so instead of leaving you with a blank screen.\n\nThe design is dark, modern and responsive, with smooth animations, gradient and blur effects, and light haptic feedback as you navigate.\n\nDownload it to explore the catalogue and discover titles in a fast, clean interface."
+      }
+    }
+  }
+}
