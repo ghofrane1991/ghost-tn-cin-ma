@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { categoryOf, filterMedia, type MediaItem } from "./media-logic";
+import { categoryOf, filterMedia, type MediaItem, playableUrl } from "./media-logic";
 
 const item = (id: string, title: string, type: string, description = ""): MediaItem => ({
   id,
@@ -37,4 +37,13 @@ test("search matches title or description, ignoring case and accents", () => {
   expect(filterMedia(items, "medina", "all").map((i) => i.id)).toEqual(["1"]);
   expect(filterMedia(items, "ENQUÊTE", "all").map((i) => i.id)).toEqual(["2"]);
   expect(filterMedia(items, "port", "film")).toHaveLength(0);
+});
+
+test("the play button only opens a web link saved for the title", () => {
+  expect(playableUrl(" https://example.com/film.mp4 ")).toBe("https://example.com/film.mp4");
+  expect(playableUrl("http://example.com/v")).toBe("http://example.com/v");
+  expect(playableUrl(null)).toBeNull();
+  expect(playableUrl("")).toBeNull();
+  expect(playableUrl("javascript:alert(1)")).toBeNull();
+  expect(playableUrl("film.mp4")).toBeNull();
 });

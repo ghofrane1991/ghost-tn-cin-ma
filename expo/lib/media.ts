@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 
-import type { MediaItem } from "./media-logic";
+import { playableUrl, type MediaItem } from "./media-logic";
 import { isSupabaseConfigured, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./supabase-config";
 
 // Example titles shown only until the owner's Supabase project is connected.
@@ -99,13 +99,15 @@ type Row = {
   description?: string | null;
   poster_url?: string | null;
   type?: string | null;
+  video_url?: string | null;
 };
 
 // Read-only: the app only ever selects from the existing `media` table.
+// All columns are selected so the list loads whether or not the optional `video_url` column exists yet.
 async function fetchMedia(): Promise<MediaItem[]> {
   const base = SUPABASE_URL.replace(/\/+$/, "");
   const response = await fetch(
-    `${base}/rest/v1/media?select=id,created_at,title,description,poster_url,type&order=created_at.desc`,
+    `${base}/rest/v1/media?select=*&order=created_at.desc`,
     { headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}` } },
   );
   if (!response.ok) throw new Error(`media request failed: ${response.status}`);
@@ -117,6 +119,7 @@ async function fetchMedia(): Promise<MediaItem[]> {
     description: row.description?.trim() || null,
     poster_url: row.poster_url?.trim() || null,
     type: row.type ?? null,
+    video_url: playableUrl(row.video_url),
   }));
 }
 

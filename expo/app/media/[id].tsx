@@ -1,6 +1,8 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { SymbolView } from "expo-symbols";
+import * as WebBrowser from "expo-web-browser";
+import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Poster } from "@/components/Poster";
@@ -9,6 +11,7 @@ import { ZoomTarget } from "@/components/ui/ZoomLink";
 import { READABLE_WIDTH } from "@/lib/layout";
 import { loadMedia, useMedia } from "@/lib/media";
 import { categoryLabel } from "@/lib/media-logic";
+import { symbolProps } from "@/lib/symbols";
 import { displayFont, space, useThemeColors } from "@/lib/theme";
 
 function addedOn(iso: string | null): string | null {
@@ -64,6 +67,7 @@ export default function MediaDetailScreen() {
   }
 
   const date = addedOn(item.created_at);
+  const videoUrl = item.video_url ?? null;
 
   return (
     <ScrollView
@@ -97,6 +101,43 @@ export default function MediaDetailScreen() {
             {item.title}
           </Text>
           {date ? <Text className="text-[13px] text-muted-foreground">{date}</Text> : null}
+        </View>
+
+        <View className="gap-stack">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Lecture de ${item.title}`}
+            accessibilityState={{ disabled: !videoUrl }}
+            disabled={!videoUrl}
+            onPress={() => {
+              if (videoUrl) void WebBrowser.openBrowserAsync(videoUrl).catch(() => {});
+            }}
+            className={
+              videoUrl
+                ? "min-h-[52px] flex-row items-center justify-center gap-2 rounded-control bg-primary px-4 active:bg-primary/90"
+                : "min-h-[52px] flex-row items-center justify-center gap-2 rounded-control bg-muted px-4"
+            }
+          >
+            <SymbolView
+              {...symbolProps("play.fill", { android: "play_arrow" })}
+              size={20}
+              tintColor={videoUrl ? c.primaryForeground : c.mutedForeground}
+            />
+            <Text
+              className={
+                videoUrl
+                  ? "text-[17px] font-semibold text-primary-foreground"
+                  : "text-[17px] font-semibold text-muted-foreground"
+              }
+            >
+              Lecture
+            </Text>
+          </Pressable>
+          {videoUrl ? null : (
+            <Text className="text-center text-[13px] text-muted-foreground">
+              La vidéo de ce titre n'est pas encore disponible.
+            </Text>
+          )}
         </View>
 
         <Text className="text-[17px] leading-[26px] text-foreground">

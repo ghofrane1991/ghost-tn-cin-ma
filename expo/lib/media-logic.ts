@@ -7,6 +7,8 @@ export type MediaItem = {
   description: string | null;
   poster_url: string | null;
   type: string | null;
+  /** Where the title plays, from the `video_url` column; null when the row has none. */
+  video_url?: string | null;
   /** A bundled picture, used only by the example titles. */
   localPoster?: number;
 };
@@ -43,4 +45,10 @@ export function filterMedia(items: MediaItem[], query: string, category: Categor
     if (!q) return true;
     return normalize(item.title).includes(q) || normalize(item.description ?? "").includes(q);
   });
+}
+
+/** The link the play button opens: a web address (http or https), otherwise null. */
+export function playableUrl(value: string | null | undefined): string | null {
+  const url = (value ?? "").trim();
+  return /^https?:\/\/\S+$/i.test(url) ? url : null;
 }
