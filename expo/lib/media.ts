@@ -100,10 +100,12 @@ type Row = {
   poster_url?: string | null;
   type?: string | null;
   video_url?: string | null;
+  video_url_dubbed?: string | null;
+  video_url_subtitled?: string | null;
 };
 
 // Read-only: the app only ever selects from the existing `media` table.
-// All columns are selected so the list loads whether or not the optional `video_url` column exists yet.
+// All columns are selected so the list loads whether or not the optional video columns exist yet.
 async function fetchMedia(): Promise<MediaItem[]> {
   const base = SUPABASE_URL.replace(/\/+$/, "");
   const response = await fetch(
@@ -120,6 +122,8 @@ async function fetchMedia(): Promise<MediaItem[]> {
     poster_url: row.poster_url?.trim() || null,
     type: row.type ?? null,
     video_url: playableUrl(row.video_url),
+    video_url_dubbed: playableUrl(row.video_url_dubbed),
+    video_url_subtitled: playableUrl(row.video_url_subtitled),
   }));
 }
 

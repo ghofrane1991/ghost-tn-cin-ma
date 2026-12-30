@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { categoryOf, filterMedia, isVideoFile, type MediaItem, playableUrl } from "./media-logic";
+import { categoryOf, filterMedia, isVideoFile, type MediaItem, pickVersion, playableUrl, videoVersions } from "./media-logic";
 
 const item = (id: string, title: string, type: string, description = ""): MediaItem => ({
   id,
@@ -54,4 +54,31 @@ test("video files play in the app's player, other links open in the browser", ()
   expect(isVideoFile("https://www.youtube.com/watch?v=abc")).toBe(false);
   expect(isVideoFile("https://example.com/page?file=a.mp4")).toBe(false);
   expect(isVideoFile(null)).toBe(false);
+});
+
+test("each title lists its dubbed, subtitled and original versions, each with its own link", () => {
+  const versions = videoVersions({
+    video_url: "https://example.com/vo.mp4",
+    video_url_dubbed: "https://example.com/dub.mp4",
+    video_url_subtitled: "https://example.com/sub.mp4",
+  });
+  expect(versions.map((v) => [v.label, v.url])).toEqual([
+    ["مدبلج بالعربية", "https://example.com/dub.mp4"],
+    ["مترجم بالعربية", "https://example.com/sub.mp4"],
+    ["Version originale", "https://example.com/vo.mp4"],
+  ]);
+});
+
+test("a version without a link is not offered, and an existing video link still plays alone", () => {
+  expect(videoVersions({ video_url: "https://example.com/vo.mp4" }).map((v) => v.key)).toEqual(["original"]);
+  expect(videoVersions({ video_url: null, video_url_dubbed: "", video_url_subtitled: "https://example.com/sub.mp4" }).map((v) => v.label)).toEqual(["مترجم بالعربية"]);
+  expect(videoVersions({})).toEqual([]);
+});
+
+test("playback uses the chosen version, else the first available one", () => {
+  const versions = videoVersions({ video_url: "https://example.com/vo.mp4", video_url_subtitled: "https://example.com/sub.mp4" });
+  expect(pickVersion(versions, "original")?.url).toBe("https://example.com/vo.mp4");
+  expect(pickVersion(versions, "dubbed")?.key).toBe("subtitled");
+  expect(pickVersion(versions, undefined)?.key).toBe("subtitled");
+  expect(pickVersion([], "dubbed")).toBeNull();
 });

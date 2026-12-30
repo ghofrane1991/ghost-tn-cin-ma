@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
 import { useMedia } from "@/lib/media";
+import { pickVersion, videoVersions } from "@/lib/media-logic";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 import { videoElementFailed } from "@/lib/video-element";
@@ -113,10 +114,11 @@ export default function PlayerScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, version } = useLocalSearchParams<{ id: string; version?: string }>();
   const { status, items } = useMedia();
   const item = items.find((entry) => entry.id === id);
-  const url = item?.video_url ?? null;
+  const chosen = item ? pickVersion(videoVersions(item), version) : null;
+  const url = chosen?.url ?? null;
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   return (
@@ -133,9 +135,16 @@ export default function PlayerScreen() {
         >
           <SymbolView {...symbolProps("xmark")} size={22} tintColor={c.foreground} />
         </Pressable>
-        <Text numberOfLines={1} className="flex-1 text-[17px] font-semibold text-foreground">
-          {item?.title ?? ""}
-        </Text>
+        <View className="flex-1">
+          <Text numberOfLines={1} className="text-[17px] font-semibold text-foreground">
+            {item?.title ?? ""}
+          </Text>
+          {chosen ? (
+            <Text numberOfLines={1} className="text-[13px] text-muted-foreground">
+              {chosen.label}
+            </Text>
+          ) : null}
+        </View>
       </View>
 
       {url && videoLibrary && item ? (

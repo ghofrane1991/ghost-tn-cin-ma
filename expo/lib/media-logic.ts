@@ -9,6 +9,10 @@ export type MediaItem = {
   type: string | null;
   /** Where the title plays, from the `video_url` column; null when the row has none. */
   video_url?: string | null;
+  /** The Arabic-dubbed version, from the optional `video_url_dubbed` column. */
+  video_url_dubbed?: string | null;
+  /** The Arabic-subtitled version, from the optional `video_url_subtitled` column. */
+  video_url_subtitled?: string | null;
   /** A bundled picture, used only by the example titles. */
   localPoster?: number;
 };
@@ -57,4 +61,35 @@ export function playableUrl(value: string | null | undefined): string | null {
 export function isVideoFile(url: string | null | undefined): boolean {
   const path = (url ?? "").trim().split(/[?#]/)[0];
   return /^https?:\/\/\S+\.(mp4|m4v|mov|webm|m3u8)$/i.test(path);
+}
+
+export type VersionKey = "dubbed" | "subtitled" | "original";
+export type VideoVersion = {
+  key: VersionKey;
+  /** The name shown on the selector. */
+  label: string;
+  /** The same thing in French, shown under the Arabic names. */
+  hint: string | null;
+  url: string;
+};
+
+const VERSION_COLUMNS: { key: VersionKey; column: "video_url_dubbed" | "video_url_subtitled" | "video_url"; label: string; hint: string | null }[] = [
+  { key: "dubbed", column: "video_url_dubbed", label: "مدبلج بالعربية", hint: "Doublé en arabe" },
+  { key: "subtitled", column: "video_url_subtitled", label: "مترجم بالعربية", hint: "Sous-titré en arabe" },
+  { key: "original", column: "video_url", label: "Version originale", hint: null },
+];
+
+/** The versions a title can be played in, Arabic ones first; a version without a web link is left out. */
+export function videoVersions(item: Pick<MediaItem, "video_url" | "video_url_dubbed" | "video_url_subtitled">): VideoVersion[] {
+  const versions: VideoVersion[] = [];
+  for (const { key, column, label, hint } of VERSION_COLUMNS) {
+    const url = playableUrl(item[column]);
+    if (url) versions.push({ key, label, hint, url });
+  }
+  return versions;
+}
+
+/** The chosen version, or the first one when the choice is missing or has no link. */
+export function pickVersion(versions: VideoVersion[], key: string | null | undefined): VideoVersion | null {
+  return versions.find((version) => version.key === key) ?? versions[0] ?? null;
 }

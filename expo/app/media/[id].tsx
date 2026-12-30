@@ -2,6 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import * as WebBrowser from "expo-web-browser";
+import { useState } from "react";
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -10,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { ZoomTarget } from "@/components/ui/ZoomLink";
 import { READABLE_WIDTH } from "@/lib/layout";
 import { loadMedia, useMedia } from "@/lib/media";
-import { categoryLabel, isVideoFile } from "@/lib/media-logic";
+import { categoryLabel, isVideoFile, pickVersion, type VersionKey, videoVersions } from "@/lib/media-logic";
 import { symbolProps } from "@/lib/symbols";
 import { displayFont, space, useThemeColors } from "@/lib/theme";
 import { videoLibrary } from "@/lib/video-player";
@@ -30,6 +31,7 @@ export default function MediaDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { status, items } = useMedia();
   const item = items.find((entry) => entry.id === id);
+  const [choice, setChoice] = useState<VersionKey | null>(null);
 
   const heroWidth = Math.min(width, READABLE_WIDTH);
   const heroHeight = Math.min(Math.round(heroWidth * 1.4), 620);
@@ -68,7 +70,9 @@ export default function MediaDetailScreen() {
   }
 
   const date = addedOn(item.created_at);
-  const videoUrl = item.video_url ?? null;
+  const versions = videoVersions(item);
+  const current = pickVersion(versions, choice);
+  const videoUrl = current?.url ?? null;
 
   return (
     <ScrollView
@@ -105,15 +109,55 @@ export default function MediaDetailScreen() {
         </View>
 
         <View className="gap-stack">
+          {versions.length > 1 ? (
+            <View accessibilityRole="radiogroup" accessibilityLabel="Version" className="gap-2">
+              <Text className="text-[13px] font-semibold uppercase text-muted-foreground" style={{ letterSpacing: 1.2 }}>
+                Choisir la version
+              </Text>
+              {versions.map((version) => {
+                const selected = version.key === current?.key;
+                return (
+                  <Pressable
+                    key={version.key}
+                    accessibilityRole="radio"
+                    accessibilityLabel={version.hint ? `${version.label}, ${version.hint}` : version.label}
+                    accessibilityState={{ selected, checked: selected }}
+                    onPress={() => setChoice(version.key)}
+                    className={
+                      selected
+                        ? "min-h-[56px] flex-row items-center gap-3 rounded-control border border-primary bg-card px-4 py-2 active:bg-secondary"
+                        : "min-h-[56px] flex-row items-center gap-3 rounded-control border border-border bg-card px-4 py-2 active:bg-secondary"
+                    }
+                  >
+                    <View
+                      className={
+                        selected
+                          ? "h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-primary"
+                          : "h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-border"
+                      }
+                    >
+                      {selected ? <View className="h-[10px] w-[10px] rounded-full bg-primary" /> : null}
+                    </View>
+                    <View className="flex-1">
+                      <Text className="text-[17px] font-semibold text-foreground">{version.label}</Text>
+                      {version.hint ? (
+                        <Text className="text-[13px] text-muted-foreground">{version.hint}</Text>
+                      ) : null}
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Lecture de ${item.title}`}
+            accessibilityLabel={current ? `Lecture de ${item.title}, ${current.label}` : `Lecture de ${item.title}`}
             accessibilityState={{ disabled: !videoUrl }}
             disabled={!videoUrl}
             onPress={() => {
               if (!videoUrl) return;
               // Video files play in the app's player; pages such as YouTube open in the browser window.
-              if (videoLibrary && isVideoFile(videoUrl)) router.push({ pathname: "/lecture/[id]", params: { id: item.id } });
+              if (videoLibrary && isVideoFile(videoUrl)) router.push({ pathname: "/lecture/[id]", params: { id: item.id, version: current?.key ?? "original" } });
               else void WebBrowser.openBrowserAsync(videoUrl).catch(() => {});
             }}
             className={
@@ -137,6 +181,9 @@ export default function MediaDetailScreen() {
               Lecture
             </Text>
           </Pressable>
+          {versions.length === 1 && current && current.key !== "original" ? (
+            <Text className="text-center text-[13px] text-muted-foreground">{current.label}</Text>
+          ) : null}
           {videoUrl ? null : (
             <Text className="text-center text-[13px] text-muted-foreground">
               La vidéo de ce titre n'est pas encore disponible.
