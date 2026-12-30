@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { categoryOf, filterMedia, type MediaItem, playableUrl } from "./media-logic";
+import { categoryOf, filterMedia, isVideoFile, type MediaItem, playableUrl } from "./media-logic";
 
 const item = (id: string, title: string, type: string, description = ""): MediaItem => ({
   id,
@@ -46,4 +46,12 @@ test("the play button only opens a web link saved for the title", () => {
   expect(playableUrl("")).toBeNull();
   expect(playableUrl("javascript:alert(1)")).toBeNull();
   expect(playableUrl("film.mp4")).toBeNull();
+});
+
+test("video files play in the app's player, other links open in the browser", () => {
+  expect(isVideoFile("https://cdn.example.com/films/inception.mp4")).toBe(true);
+  expect(isVideoFile("https://cdn.example.com/live/master.M3U8?token=abc")).toBe(true);
+  expect(isVideoFile("https://www.youtube.com/watch?v=abc")).toBe(false);
+  expect(isVideoFile("https://example.com/page?file=a.mp4")).toBe(false);
+  expect(isVideoFile(null)).toBe(false);
 });

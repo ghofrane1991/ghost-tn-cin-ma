@@ -52,3 +52,9 @@ export function playableUrl(value: string | null | undefined): string | null {
   const url = (value ?? "").trim();
   return /^https?:\/\/\S+$/i.test(url) ? url : null;
 }
+
+/** True when the link is a video file the in-app player can play; any other link (a web page, YouTube) opens in the browser window. */
+export function isVideoFile(url: string | null | undefined): boolean {
+  const path = (url ?? "").trim().split(/[?#]/)[0];
+  return /^https?:\/\/\S+\.(mp4|m4v|mov|webm|m3u8)$/i.test(path);
+}

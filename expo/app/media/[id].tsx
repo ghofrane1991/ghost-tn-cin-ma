@@ -10,9 +10,10 @@ import { Button } from "@/components/ui/Button";
 import { ZoomTarget } from "@/components/ui/ZoomLink";
 import { READABLE_WIDTH } from "@/lib/layout";
 import { loadMedia, useMedia } from "@/lib/media";
-import { categoryLabel } from "@/lib/media-logic";
+import { categoryLabel, isVideoFile } from "@/lib/media-logic";
 import { symbolProps } from "@/lib/symbols";
 import { displayFont, space, useThemeColors } from "@/lib/theme";
+import { videoLibrary } from "@/lib/video-player";
 
 function addedOn(iso: string | null): string | null {
   if (!iso) return null;
@@ -110,7 +111,10 @@ export default function MediaDetailScreen() {
             accessibilityState={{ disabled: !videoUrl }}
             disabled={!videoUrl}
             onPress={() => {
-              if (videoUrl) void WebBrowser.openBrowserAsync(videoUrl).catch(() => {});
+              if (!videoUrl) return;
+              // Video files play in the app's player; pages such as YouTube open in the browser window.
+              if (videoLibrary && isVideoFile(videoUrl)) router.push({ pathname: "/lecture/[id]", params: { id: item.id } });
+              else void WebBrowser.openBrowserAsync(videoUrl).catch(() => {});
             }}
             className={
               videoUrl
