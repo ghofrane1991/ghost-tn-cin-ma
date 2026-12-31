@@ -5,7 +5,7 @@
   "scripts": {
     "postinstall": "npm install --prefix expo --no-audit --no-fund",
     "dev": "npm run dev --prefix expo",
-    "build": "npm run build --prefix expo",
+    "build": "npm run build --prefix expo -- --output-dir ../dist",
     "start": "npm run start --prefix expo",
     "android": "npm run android --prefix expo",
     "ios": "npm run ios --prefix expo",
