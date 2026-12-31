@@ -122,6 +122,7 @@ export default function MediaDetailScreen() {
                     accessibilityRole="radio"
                     accessibilityLabel={version.hint ? `${version.label}, ${version.hint}` : version.label}
                     accessibilityState={{ selected, checked: selected }}
+                    aria-checked={selected}
                     onPress={() => setChoice(version.key)}
                     className={
                       selected
@@ -139,7 +140,7 @@ export default function MediaDetailScreen() {
                       {selected ? <View className="h-[10px] w-[10px] rounded-full bg-primary" /> : null}
                     </View>
                     <View className="flex-1">
-                      <Text className="text-[17px] font-semibold text-foreground">{version.label}</Text>
+                      <Text className="text-left text-[17px] font-semibold text-foreground">{version.label}</Text>
                       {version.hint ? (
                         <Text className="text-[13px] text-muted-foreground">{version.hint}</Text>
                       ) : null}
