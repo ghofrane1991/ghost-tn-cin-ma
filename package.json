@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "postinstall": "npm install --prefix expo --no-audit --no-fund",
     "dev": "npm run dev --prefix expo",
     "build": "npm run build --prefix expo",
     "start": "npm run start --prefix expo",
@@ -10,6 +11,6 @@
     "ios": "npm run ios --prefix expo",
     "lint": "npm run lint --prefix expo",
     "typecheck": "npm run typecheck --prefix expo",
-    "test": "npm run test --prefix expo"
+    "test": "cd expo && bun test"
   }
 }
