@@ -20,15 +20,26 @@ import { Button } from "@/components/ui/Button";
 import { ZoomLink } from "@/components/ui/ZoomLink";
 import { useColumns } from "@/lib/layout";
 import { loadMedia, useMedia } from "@/lib/media";
-import { categoryLabel, filterMedia, type CategoryFilter, type MediaItem } from "@/lib/media-logic";
+import { categoryLabel, filterMedia, isDubbed, isSubtitled, type CategoryFilter, type LanguageFilter, type MediaItem } from "@/lib/media-logic";
 import { symbolProps } from "@/lib/symbols";
-import { displayFont, radius, space, useThemeColors } from "@/lib/theme";
+import { displayFont, hairline, radius, space, useThemeColors } from "@/lib/theme";
 
 const CATEGORIES: { value: CategoryFilter; label: string }[] = [
   { value: "all", label: "Tout" },
   { value: "film", label: "Films" },
   { value: "serie", label: "Séries" },
 ];
+
+const LANGUAGES: { value: LanguageFilter; label: string }[] = [
+  { value: "all", label: "Toutes" },
+  { value: "dubbed", label: "مدبلج" },
+  { value: "subtitled", label: "مترجم" },
+];
+
+const LANGUAGE_HEADINGS: Record<Exclude<LanguageFilter, "all">, string> = {
+  dubbed: "مدبلج بالعربية",
+  subtitled: "مترجم بالعربية",
+};
 
 export default function HomeScreen() {
   const c = useThemeColors();
@@ -41,8 +52,9 @@ export default function HomeScreen() {
   const { status, items, isSample, refreshing } = useMedia();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
+  const [language, setLanguage] = useState<LanguageFilter>("all");
 
-  const results = useMemo(() => filterMedia(items, query, category), [items, query, category]);
+  const results = useMemo(() => filterMedia(items, query, category, language), [items, query, category, language]);
   const searching = query.trim().length > 0;
   // The newest title opens the screen, unless the person is searching.
   const featured = !searching && status === "ready" ? results[0] : undefined;
@@ -85,6 +97,8 @@ export default function HomeScreen() {
 
         <SegmentedControl options={CATEGORIES} value={category} onChange={setCategory} />
 
+        <SegmentedControl options={LANGUAGES} value={language} onChange={setLanguage} />
+
         {isSample ? (
           <Text className="text-[13px] text-muted-foreground">
             Titres d'exemple, remplacés par votre catalogue dès la connexion.
@@ -98,11 +112,13 @@ export default function HomeScreen() {
         <Text accessibilityRole="header" className="px-margin pb-item text-[22px] font-bold text-foreground">
           {searching
             ? `${results.length} résultat${results.length > 1 ? "s" : ""}`
-            : category === "film"
-              ? "Tous les films"
-              : category === "serie"
-                ? "Toutes les séries"
-                : "À découvrir"}
+            : language !== "all"
+              ? LANGUAGE_HEADINGS[language]
+              : category === "film"
+                ? "Tous les films"
+                : category === "serie"
+                  ? "Toutes les séries"
+                  : "À découvrir"}
         </Text>
       ) : null}
     </View>
@@ -127,12 +143,18 @@ export default function HomeScreen() {
     empty = (
       <View className="items-center gap-stack px-margin pt-pause">
         <Text className="text-center text-[17px] text-foreground">
-          {searching ? `Aucun résultat pour « ${query.trim()} »` : "Aucun titre pour le moment"}
+          {searching
+            ? `Aucun résultat pour « ${query.trim()} »`
+            : language !== "all"
+              ? `Aucun titre ${LANGUAGE_HEADINGS[language]}`
+              : "Aucun titre pour le moment"}
         </Text>
         <Text className="text-center text-[15px] text-muted-foreground">
           {searching
             ? "Essayez un autre mot ou une autre catégorie."
-            : "Les films et séries ajoutés au catalogue apparaîtront ici."}
+            : language !== "all"
+              ? "Les titres avec cette version apparaîtront ici."
+              : "Les films et séries ajoutés au catalogue apparaîtront ici."}
         </Text>
       </View>
     );
@@ -214,7 +236,10 @@ function WallCard({ item, width }: { item: MediaItem; width: number }) {
       style={{ width, marginBottom: space.group }}
     >
       <View className="gap-stack active:opacity-80">
-        <Poster item={item} rounded={radius.card} style={{ width, height: Math.round(width * 1.5) }} />
+        <View>
+          <Poster item={item} rounded={radius.card} style={{ width, height: Math.round(width * 1.5) }} />
+          <LanguageBadges item={item} />
+        </View>
         <View className="gap-inline">
           <Text numberOfLines={1} className="text-[17px] font-semibold text-foreground">
             {item.title}
@@ -225,6 +250,29 @@ function WallCard({ item, width }: { item: MediaItem; width: number }) {
         </View>
       </View>
     </ZoomLink>
+  );
+}
+
+/** Small Arabic-version marks over a card's poster, bottom-left; hidden when the title has neither version. */
+function LanguageBadges({ item }: { item: MediaItem }) {
+  const c = useThemeColors();
+  const badges = [
+    isDubbed(item) ? "مدبلج" : null,
+    isSubtitled(item) ? "مترجم" : null,
+  ].filter((label): label is string => label != null);
+  if (badges.length === 0) return null;
+  return (
+    <View pointerEvents="none" className="absolute bottom-2 left-2 flex-row gap-1.5">
+      {badges.map((label) => (
+        <View
+          key={label}
+          className="rounded-control bg-background/80 px-2 py-0.5"
+          style={{ borderWidth: hairline, borderColor: `${c.foreground}33` }}
+        >
+          <Text className="text-[11px] font-semibold text-foreground">{label}</Text>
+        </View>
+      ))}
+    </View>
   );
 }
 

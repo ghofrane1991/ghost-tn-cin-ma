@@ -17,6 +17,8 @@ const items = [
   item("3", "Sahara", "movie"),
   item("4", "La Maison", "series"),
 ];
+const dubbed = { ...item("5", "Migration", "movie"), video_url_dubbed: "https://example.com/dub.mp4" };
+const subtitled = { ...item("6", "Pastoral", "movie"), video_url_subtitled: "https://example.com/sub.mp4" };
 
 test("the type column sorts rows into Films and Séries, whatever its spelling", () => {
   expect(categoryOf("film")).toBe("film");
@@ -73,6 +75,21 @@ test("a version without a link is not offered, and an existing video link still 
   expect(videoVersions({ video_url: "https://example.com/vo.mp4" }).map((v) => v.key)).toEqual(["original"]);
   expect(videoVersions({ video_url: null, video_url_dubbed: "", video_url_subtitled: "https://example.com/sub.mp4" }).map((v) => v.label)).toEqual(["مترجم بالعربية"]);
   expect(videoVersions({})).toEqual([]);
+});
+
+test("the language filter keeps only titles with a playable link in that Arabic version", () => {
+  const catalogue = [...items, dubbed, subtitled];
+  expect(filterMedia(catalogue, "", "all", "dubbed").map((i) => i.id)).toEqual(["5"]);
+  expect(filterMedia(catalogue, "", "all", "subtitled").map((i) => i.id)).toEqual(["6"]);
+  expect(filterMedia(catalogue, "", "all").map((i) => i.id)).toEqual(["1", "2", "3", "4", "5", "6"]);
+  // Language narrows within the category, never widens it.
+  expect(filterMedia(catalogue, "", "serie", "dubbed")).toEqual([]);
+});
+
+test("the language filter survives a non-empty search", () => {
+  const catalogue = [...items, dubbed, subtitled];
+  expect(filterMedia(catalogue, "migration", "all", "dubbed").map((i) => i.id)).toEqual(["5"]);
+  expect(filterMedia(catalogue, "migration", "all", "subtitled")).toEqual([]);
 });
 
 test("playback uses the chosen version, else the first available one", () => {

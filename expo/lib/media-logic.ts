@@ -20,6 +20,8 @@ export type MediaItem = {
 export type Category = "film" | "serie";
 export type CategoryFilter = "all" | Category;
 
+export type LanguageFilter = "all" | "dubbed" | "subtitled";
+
 /** Lowercase, without accents, so "Série" and "serie" compare equal. */
 export function normalize(text: string): string {
   return text
@@ -41,11 +43,28 @@ export function categoryLabel(type: string | null | undefined): string {
   return categoryOf(type) === "serie" ? "Série" : "Film";
 }
 
-/** Titles of the chosen category whose title or description contains the query. */
-export function filterMedia(items: MediaItem[], query: string, category: CategoryFilter): MediaItem[] {
+/** True when the title has a playable Arabic-dubbed link. */
+export function isDubbed(item: Pick<MediaItem, "video_url_dubbed">): boolean {
+  return playableUrl(item.video_url_dubbed) != null;
+}
+
+/** True when the title has a playable Arabic-subtitled link. */
+export function isSubtitled(item: Pick<MediaItem, "video_url_subtitled">): boolean {
+  return playableUrl(item.video_url_subtitled) != null;
+}
+
+/** Titles of the chosen category and language whose title or description contains the query. */
+export function filterMedia(
+  items: MediaItem[],
+  query: string,
+  category: CategoryFilter,
+  language: LanguageFilter = "all",
+): MediaItem[] {
   const q = normalize(query);
   return items.filter((item) => {
     if (category !== "all" && categoryOf(item.type) !== category) return false;
+    if (language === "dubbed" && !isDubbed(item)) return false;
+    if (language === "subtitled" && !isSubtitled(item)) return false;
     if (!q) return true;
     return normalize(item.title).includes(q) || normalize(item.description ?? "").includes(q);
   });
