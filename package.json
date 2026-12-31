@@ -1,0 +1,15 @@
+{
+  "name": "ghost-tn",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm run dev --prefix expo",
+    "build": "npm run build --prefix expo",
+    "start": "npm run start --prefix expo",
+    "android": "npm run android --prefix expo",
+    "ios": "npm run ios --prefix expo",
+    "lint": "npm run lint --prefix expo",
+    "typecheck": "npm run typecheck --prefix expo",
+    "test": "npm run test --prefix expo"
+  }
+}
