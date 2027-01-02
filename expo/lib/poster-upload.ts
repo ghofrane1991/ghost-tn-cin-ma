@@ -24,6 +24,7 @@ export type PosterUpload = { status: "ok"; url: string } | { status: "cancelled"
 export async function pickAndUploadPoster(): Promise<PosterUpload> {
   if (!picker) return { status: "failed" };
   try {
+    // The system photo picker needs no photo library permission, and app.json declares none: never call requestMediaLibraryPermissionsAsync here.
     const picked = await picker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.8 });
     const asset = picked.canceled ? null : picked.assets[0];
     if (!asset) return { status: "cancelled" };

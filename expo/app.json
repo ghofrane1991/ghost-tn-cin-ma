@@ -30,11 +30,16 @@
       "expo-image",
       "expo-font",
       "expo-video",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "GHOST TN ouvre vos photos pour que vous choisissiez l'affiche d'un film ou d'une série.",
+          "photosPermission": false,
           "cameraPermission": false,
           "microphonePermission": false
         }
