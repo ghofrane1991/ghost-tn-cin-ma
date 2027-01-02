@@ -8,6 +8,7 @@ import {
   Platform,
   Pressable,
   RefreshControl,
+  ScrollView,
   Text,
   TextInput,
   View,
@@ -21,7 +22,17 @@ import { Button } from "@/components/ui/Button";
 import { ZoomLink } from "@/components/ui/ZoomLink";
 import { useColumns } from "@/lib/layout";
 import { loadMedia, useMedia } from "@/lib/media";
-import { categoryLabel, filterMedia, isDubbed, isSubtitled, type CategoryFilter, type LanguageFilter, type MediaItem } from "@/lib/media-logic";
+import {
+  GENRES,
+  categoryLabel,
+  filterMedia,
+  isDubbed,
+  isSubtitled,
+  type CategoryFilter,
+  type GenreFilter,
+  type LanguageFilter,
+  type MediaItem,
+} from "@/lib/media-logic";
 import { symbolProps } from "@/lib/symbols";
 import { displayFont, hairline, radius, space, useThemeColors } from "@/lib/theme";
 
@@ -42,6 +53,12 @@ const LANGUAGE_HEADINGS: Record<Exclude<LanguageFilter, "all">, string> = {
   subtitled: "مترجم بالعربية",
 };
 
+// Genre chips read in French with the Arabic name beside it.
+const GENRE_CHIPS: { value: GenreFilter; label: string; name: string }[] = [
+  { value: "all", label: "Tous les genres", name: "Tous les genres" },
+  ...GENRES.map((genre) => ({ value: genre.key as GenreFilter, label: `${genre.fr} · ${genre.ar}`, name: genre.fr })),
+];
+
 export default function HomeScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
@@ -56,7 +73,13 @@ export default function HomeScreen() {
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [language, setLanguage] = useState<LanguageFilter>("all");
 
-  const results = useMemo(() => filterMedia(items, query, category, language), [items, query, category, language]);
+  const [genre, setGenre] = useState<GenreFilter>("all");
+  const genreChip = GENRE_CHIPS.find((chip) => chip.value === genre) ?? GENRE_CHIPS[0];
+
+  const results = useMemo(
+    () => filterMedia(items, query, category, language, genre),
+    [items, query, category, language, genre],
+  );
   const searching = query.trim().length > 0;
   // The newest title opens the screen, unless the person is searching.
   const featured = !searching && status === "ready" ? results[0] : undefined;
@@ -111,6 +134,38 @@ export default function HomeScreen() {
 
         <SegmentedControl options={LANGUAGES} value={language} onChange={setLanguage} />
 
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          accessibilityRole="tablist"
+          accessibilityLabel="Genres"
+          style={{ marginHorizontal: -space.margin }}
+          contentContainerStyle={{ paddingHorizontal: space.margin, gap: space.stack }}
+        >
+          {GENRE_CHIPS.map((chip) => {
+            const selected = chip.value === genre;
+            return (
+              <Pressable
+                key={chip.value}
+                accessibilityRole="tab"
+                accessibilityState={{ selected }}
+                aria-selected={selected}
+                onPress={() => setGenre(chip.value)}
+                className={
+                  selected
+                    ? "min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-primary px-4"
+                    : "min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-secondary px-4 active:opacity-70"
+                }
+              >
+                <Text className={selected ? "text-[15px] font-semibold text-primary-foreground" : "text-[15px] text-foreground"}>
+                  {chip.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
         {isSample ? (
           <Text className="text-[13px] text-muted-foreground">
             Titres d'exemple, remplacés par votre catalogue dès la connexion.
@@ -124,7 +179,9 @@ export default function HomeScreen() {
         <Text accessibilityRole="header" className="px-margin pb-item text-[22px] font-bold text-foreground">
           {searching
             ? `${results.length} résultat${results.length > 1 ? "s" : ""}`
-            : language !== "all"
+            : genre !== "all"
+              ? genreChip.label
+              : language !== "all"
               ? LANGUAGE_HEADINGS[language]
               : category === "film"
                 ? "Tous les films"
@@ -157,14 +214,18 @@ export default function HomeScreen() {
         <Text className="text-center text-[17px] text-foreground">
           {searching
             ? `Aucun résultat pour « ${query.trim()} »`
-            : language !== "all"
+            : genre !== "all"
+              ? `Aucun titre dans le genre ${genreChip.name}`
+              : language !== "all"
               ? `Aucun titre ${LANGUAGE_HEADINGS[language]}`
               : "Aucun titre pour le moment"}
         </Text>
         <Text className="text-center text-[15px] text-muted-foreground">
           {searching
             ? "Essayez un autre mot ou une autre catégorie."
-            : language !== "all"
+            : genre !== "all"
+              ? "Les titres de ce genre apparaîtront ici."
+              : language !== "all"
               ? "Les titres avec cette version apparaîtront ici."
               : "Les films et séries ajoutés au catalogue apparaîtront ici."}
         </Text>

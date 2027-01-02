@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 
-import { playableUrl, type MediaItem } from "./media-logic";
+import { parseGenres, playableUrl, type MediaItem } from "./media-logic";
 import { isSupabaseConfigured, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./supabase-config";
 
 // Example titles shown only until the owner's Supabase project is connected.
@@ -102,10 +102,11 @@ type Row = {
   video_url?: string | null;
   video_url_dubbed?: string | null;
   video_url_subtitled?: string | null;
+  genres?: unknown;
 };
 
 // Read-only: the app only ever selects from the existing `media` table.
-// All columns are selected so the list loads whether or not the optional video columns exist yet.
+// All columns are selected so the list loads whether or not the optional video and genres columns exist yet.
 async function fetchMedia(): Promise<MediaItem[]> {
   const base = SUPABASE_URL.replace(/\/+$/, "");
   const response = await fetch(
@@ -124,6 +125,7 @@ async function fetchMedia(): Promise<MediaItem[]> {
     video_url: playableUrl(row.video_url),
     video_url_dubbed: playableUrl(row.video_url_dubbed),
     video_url_subtitled: playableUrl(row.video_url_subtitled),
+    genres: parseGenres(row.genres),
   }));
 }
 

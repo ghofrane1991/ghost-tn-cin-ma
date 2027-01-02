@@ -10,3 +10,4 @@
 - An edit sends only the columns that changed (`columnsChanged` in `expo/lib/admin-logic.ts`, tested). Why: existing values, such as a free-text `type`, must never be overwritten by a save that did not touch them.
 - Admin strings live in `expo/lib/admin-i18n.ts` in French and Arabic; the screen root sets `direction` and texts take `align`. The catalogue screens stay French.
 - Native modules added after the first release (`expo-video`, `expo-secure-store`, `expo-image-picker`) are loaded only behind `requireOptionalNativeModule`. Why: an installed app that predates them must not crash.
+- A title's genres live in one optional text column `genres` on `media`, as comma-separated keys from `GENRES` in `expo/lib/media-logic.ts`; `parseGenres` also accepts French, English or Arabic names and lists. Why: the owner forbids new tables, and a missing or empty column simply means no genre.

@@ -1,5 +1,5 @@
 // Pure rules for the admin page: which titles a filter keeps, what a valid form is, and which columns a save touches.
-import { categoryOf, filterMedia, playableUrl, type Category, type MediaItem } from "./media-logic";
+import { categoryOf, filterMedia, genresColumn, playableUrl, type Category, type GenreKey, type MediaItem } from "./media-logic";
 
 export type AdminFilter = "all" | "film" | "serie" | "dubbed" | "subtitled";
 
@@ -18,6 +18,7 @@ export type TitleForm = {
   description: string;
   posterUrl: string;
   category: Category;
+  genres: GenreKey[];
   dubbedUrl: string;
   subtitledUrl: string;
   originalUrl: string;
@@ -31,6 +32,7 @@ export const emptyForm: TitleForm = {
   description: "",
   posterUrl: "",
   category: "film",
+  genres: [],
   dubbedUrl: "",
   subtitledUrl: "",
   originalUrl: "",
@@ -42,6 +44,7 @@ export function formFromItem(item: MediaItem): TitleForm {
     description: item.description ?? "",
     posterUrl: item.poster_url ?? "",
     category: categoryOf(item.type),
+    genres: item.genres ?? [],
     dubbedUrl: item.video_url_dubbed ?? "",
     subtitledUrl: item.video_url_subtitled ?? "",
     originalUrl: item.video_url ?? "",
@@ -62,7 +65,7 @@ export function validateForm(form: TitleForm): FormErrors {
 }
 
 export type MediaColumns = Partial<
-  Record<"title" | "description" | "poster_url" | "type" | "video_url_dubbed" | "video_url_subtitled" | "video_url", string | null>
+  Record<"title" | "description" | "poster_url" | "type" | "genres" | "video_url_dubbed" | "video_url_subtitled" | "video_url", string | null>
 >;
 
 const COLUMN_OF = {
@@ -70,6 +73,7 @@ const COLUMN_OF = {
   description: "description",
   posterUrl: "poster_url",
   category: "type",
+  genres: "genres",
   dubbedUrl: "video_url_dubbed",
   subtitledUrl: "video_url_subtitled",
   originalUrl: "video_url",
@@ -77,13 +81,23 @@ const COLUMN_OF = {
 
 function columnValue(form: TitleForm, field: FormField): string | null {
   if (field === "category") return form.category === "serie" ? "series" : "movie";
+  if (field === "genres") return genresColumn(form.genres);
   return form[field].trim() || null;
 }
 
-/** The row a new title is saved as. */
+/** What a field holds, as one comparable text. */
+function fieldText(form: TitleForm, field: FormField): string {
+  if (field === "genres") return genresColumn(form.genres) ?? "";
+  return form[field].trim();
+}
+
+/** The row a new title is saved as; genres are sent only when some are chosen. */
 export function columnsForNew(form: TitleForm): MediaColumns {
   const columns: MediaColumns = {};
-  for (const field of Object.keys(COLUMN_OF) as FormField[]) columns[COLUMN_OF[field]] = columnValue(form, field);
+  for (const field of Object.keys(COLUMN_OF) as FormField[]) {
+    if (field === "genres" && form.genres.length === 0) continue;
+    columns[COLUMN_OF[field]] = columnValue(form, field);
+  }
   return columns;
 }
 
@@ -92,8 +106,8 @@ export function columnsChanged(form: TitleForm, item: MediaItem): MediaColumns {
   const before = formFromItem(item);
   const columns: MediaColumns = {};
   for (const field of Object.keys(COLUMN_OF) as FormField[]) {
-    const next = field === "category" ? form.category : form[field].trim();
-    const previous = field === "category" ? before.category : before[field].trim();
+    const next = fieldText(form, field);
+    const previous = fieldText(before, field);
     if (next !== previous) columns[COLUMN_OF[field]] = columnValue(form, field);
   }
   return columns;

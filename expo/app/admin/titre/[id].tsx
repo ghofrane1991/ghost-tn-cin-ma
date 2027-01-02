@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AdminBar } from "@/components/AdminBar";
@@ -25,7 +25,7 @@ import { useAdminSession } from "@/lib/admin-session";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { useMedia } from "@/lib/media";
-import { playableUrl, type Category } from "@/lib/media-logic";
+import { GENRES, playableUrl, type Category, type GenreKey } from "@/lib/media-logic";
 import { canPickPhoto, pickAndUploadPoster } from "@/lib/poster-upload";
 
 const NEW = "nouveau";
@@ -34,7 +34,7 @@ export default function TitleFormScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const toast = useToast();
-  const { t, direction, align, toggle } = useAdminLang();
+  const { t, lang, direction, align, toggle } = useAdminLang();
   const session = useAdminSession();
   const { id } = useLocalSearchParams<{ id: string }>();
   const isNew = id === NEW;
@@ -53,14 +53,28 @@ export default function TitleFormScreen() {
 
   if (session.status === "signedOut") return <Redirect href="/admin" />;
 
-  const change = (field: FormField, value: string) => {
+  const toggleGenre = (key: GenreKey) => {
+    if (!form) return;
+    const chosen = form.genres.includes(key);
+    setDraft({ ...form, genres: chosen ? form.genres.filter((other) => other !== key) : [...form.genres, key] });
+  };
+
+  const change = (field: Exclude<FormField, "genres">, value: string) => {
     if (!form) return;
     setDraft({ ...form, [field]: value });
     if (errors[field]) setErrors({ ...errors, [field]: undefined });
   };
 
   const report = (result: WriteResult) =>
-    setProblem(result === "forbidden" ? t.forbidden : result === "signedOut" ? t.sessionEnded : t.failed);
+    setProblem(
+      result === "forbidden"
+        ? t.forbidden
+        : result === "signedOut"
+          ? t.sessionEnded
+          : result === "missingColumn"
+            ? t.missingColumn
+            : t.failed,
+    );
 
   const save = async () => {
     if (!form || busy) return;
@@ -203,6 +217,37 @@ export default function TitleFormScreen() {
                   value={form.category}
                   onChange={(value) => setDraft({ ...form, category: value })}
                 />
+              </View>
+
+              <View className="gap-stack">
+                {label(t.genres)}
+                <View className="flex-row flex-wrap gap-stack">
+                  {GENRES.map((genre) => {
+                    const checked = form.genres.includes(genre.key);
+                    return (
+                      <Pressable
+                        key={genre.key}
+                        accessibilityRole="checkbox"
+                        accessibilityLabel={genre[lang]}
+                        accessibilityState={{ checked }}
+                        aria-checked={checked}
+                        onPress={() => toggleGenre(genre.key)}
+                        className={
+                          checked
+                            ? "min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-primary px-4"
+                            : "min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-secondary px-4 active:opacity-70"
+                        }
+                      >
+                        <Text className={checked ? "text-[15px] font-semibold text-primary-foreground" : "text-[15px] text-foreground"}>
+                          {genre[lang]}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+                <Text style={{ textAlign: align }} className="text-[13px] text-muted-foreground">
+                  {t.genresHint}
+                </Text>
               </View>
 
               <View className="gap-stack">

@@ -55,6 +55,7 @@ test("a new title is saved with its name, description, poster, category and a li
       description: "Carthage",
       posterUrl: "https://example.com/p.jpg",
       category: "serie",
+      genres: [],
       dubbedUrl: "https://example.com/dub.mp4",
       subtitledUrl: "",
       originalUrl: "",
@@ -78,4 +79,20 @@ test("saving an untouched title changes nothing, and an edit sends only what cha
   // The free-text type "Série" is kept as written unless the category itself changes.
   expect(columnsChanged({ ...formFromItem(quai), title: "Quai 10" }, quai)).toEqual({ title: "Quai 10" });
   expect(columnsChanged({ ...formFromItem(quai), category: "film" }, quai)).toEqual({ type: "movie" });
+});
+
+test("a title can have several genres, saved together in the genres column", () => {
+  expect(columnsForNew({ ...emptyForm, title: "A", genres: ["drama", "action"] }).genres).toBe("action,drama");
+  // A new title without genres does not name the column at all.
+  expect("genres" in columnsForNew({ ...emptyForm, title: "A" })).toBe(false);
+});
+
+test("changing only the genres sends only the genres, and clearing them empties the column", () => {
+  const tagged: MediaItem = { ...inception, genres: ["action", "scifi"] };
+  expect(columnsChanged(formFromItem(tagged), tagged)).toEqual({});
+  expect(columnsChanged({ ...formFromItem(tagged), genres: ["scifi", "action"] }, tagged)).toEqual({});
+  expect(columnsChanged({ ...formFromItem(tagged), genres: ["action", "scifi", "comedy"] }, tagged)).toEqual({
+    genres: "action,comedy,scifi",
+  });
+  expect(columnsChanged({ ...formFromItem(tagged), genres: [] }, tagged)).toEqual({ genres: null });
 });

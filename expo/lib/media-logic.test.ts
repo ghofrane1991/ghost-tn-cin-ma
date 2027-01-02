@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { categoryOf, filterMedia, isVideoFile, type MediaItem, pickVersion, playableUrl, videoVersions } from "./media-logic";
+import { categoryOf, filterMedia, isVideoFile, type MediaItem, parseGenres, pickVersion, playableUrl, videoVersions } from "./media-logic";
 
 const item = (id: string, title: string, type: string, description = ""): MediaItem => ({
   id,
@@ -98,4 +98,28 @@ test("playback uses the chosen version, else the first available one", () => {
   expect(pickVersion(versions, "dubbed")?.key).toBe("subtitled");
   expect(pickVersion(versions, undefined)?.key).toBe("subtitled");
   expect(pickVersion([], "dubbed")).toBeNull();
+});
+
+test("genres are read from the column in English, French or Arabic, as text or as a list", () => {
+  expect(parseGenres("action,scifi")).toEqual(["action", "scifi"]);
+  expect(parseGenres("Science Fiction, Comédie ; دراما")).toEqual(["comedy", "scifi", "drama"]);
+  expect(parseGenres(["Adventure", "أكشن"])).toEqual(["action", "adventure"]);
+  expect(parseGenres("خيال علمي، مغامرة")).toEqual(["adventure", "scifi"]);
+  expect(parseGenres("horror")).toEqual([]);
+  expect(parseGenres(null)).toEqual([]);
+  expect(parseGenres(undefined)).toEqual([]);
+});
+
+test("the genre filter keeps titles that have the genre, within the category", () => {
+  const base = { created_at: null, description: null, poster_url: null };
+  const list: MediaItem[] = [
+    { ...base, id: "a", title: "Un", type: "movie", genres: ["action", "drama"] },
+    { ...base, id: "b", title: "Deux", type: "series", genres: ["drama"] },
+    { ...base, id: "c", title: "Trois", type: "movie" },
+  ];
+  expect(filterMedia(list, "", "all", "all", "drama").map((i) => i.id)).toEqual(["a", "b"]);
+  expect(filterMedia(list, "", "all", "all", "action").map((i) => i.id)).toEqual(["a"]);
+  expect(filterMedia(list, "", "serie", "all", "drama").map((i) => i.id)).toEqual(["b"]);
+  expect(filterMedia(list, "", "all", "all", "comedy")).toEqual([]);
+  expect(filterMedia(list, "", "all", "all", "all")).toHaveLength(3);
 });
