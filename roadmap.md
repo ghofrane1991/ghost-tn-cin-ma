@@ -1,5 +1,4 @@
 # Roadmap
 
-- Admin page: sign-in, list with search and filters, add/edit/delete form in French and Arabic (in progress). Admin account: chihemekfia919@gmail.com.
-- Poster: image link or a photo picked from the phone, uploaded to a public `posters` storage space in the owner's Supabase (in progress).
-- Owner must run the admin setup SQL in Supabase before saving and photo upload work.
+- Waiting on the owner: create the admin account (chihemekfia919@gmail.com) in Supabase and run the admin setup SQL (write policies on `media`, public `posters` storage space). Until then saving and photo upload are refused.
+- Not yet checked: admin sign-in, saving and photo upload against the real project and on a real phone.
