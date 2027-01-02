@@ -5,6 +5,7 @@ import { Linking, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
+import { useAppLang } from "@/lib/app-i18n";
 import { useMedia } from "@/lib/media";
 import { pickVersion, videoVersions } from "@/lib/media-logic";
 import { symbolProps } from "@/lib/symbols";
@@ -17,6 +18,7 @@ type Library = NonNullable<typeof videoLibrary>;
 const LOAD_TIMEOUT_MS = 25000;
 
 function Player({ library, url, title }: { library: Library; url: string; title: string }) {
+  const { t } = useAppLang();
   const player = library.useVideoPlayer(url, (p) => {
     p.play();
   });
@@ -58,11 +60,10 @@ function Player({ library, url, title }: { library: Library; url: string; title:
     return (
       <View className="flex-1 items-center justify-center gap-item px-margin">
         <Text accessibilityRole="alert" className="text-center text-[17px] font-semibold text-foreground">
-          Impossible de lire cette vidéo.
+          {t.videoFailed}
         </Text>
         <Text className="text-center text-[15px] leading-[22px] text-muted-foreground">
-          Le lien ne répond pas ou le fichier n'est pas lisible. Vérifiez votre connexion, ou ouvrez le lien dans le
-          navigateur.
+          {t.videoFailedHint}
         </Text>
         <Button
           onPress={() => {
@@ -75,11 +76,11 @@ function Player({ library, url, title }: { library: Library; url: string; title:
               .catch(() => {});
           }}
         >
-          Réessayer
+          {t.retry}
         </Button>
         {/* Leaves the app: the phone's own browser opens the link. */}
         <Button variant="ghost" onPress={() => void Linking.openURL(url).catch(() => {})}>
-          Ouvrir dans le navigateur
+          {t.openInBrowser}
         </Button>
       </View>
     );
@@ -98,12 +99,12 @@ function Player({ library, url, title }: { library: Library; url: string; title:
         <View
           pointerEvents="none"
           accessibilityRole="progressbar"
-          accessibilityLabel="Chargement de la vidéo"
+          accessibilityLabel={t.videoLoading}
           className="justify-center gap-stack bg-background px-margin"
           style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
         >
           <View className="rounded-hero bg-muted" style={{ height: 220 }} />
-          <Text className="text-center text-[15px] text-muted-foreground">Chargement de la vidéo…</Text>
+          <Text className="text-center text-[15px] text-muted-foreground">{t.videoLoading}</Text>
         </View>
       ) : null}
     </View>
@@ -119,6 +120,7 @@ export default function PlayerScreen() {
   const item = items.find((entry) => entry.id === id);
   const chosen = item ? pickVersion(videoVersions(item), version) : null;
   const url = chosen?.url ?? null;
+  const { t } = useAppLang();
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   return (
@@ -129,7 +131,7 @@ export default function PlayerScreen() {
       <View className="min-h-[52px] flex-row items-center gap-2 px-2">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Fermer la vidéo"
+          accessibilityLabel={t.closeVideo}
           onPress={close}
           className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full active:bg-secondary"
         >
@@ -150,15 +152,15 @@ export default function PlayerScreen() {
       {url && videoLibrary && item ? (
         <Player key={url} library={videoLibrary} url={url} title={item.title} />
       ) : status === "loading" ? (
-        <View className="flex-1 justify-center px-margin" accessibilityLabel="Chargement">
+        <View className="flex-1 justify-center px-margin" accessibilityLabel={t.videoLoading}>
           <View className="rounded-hero bg-muted" style={{ height: 220 }} />
         </View>
       ) : (
         <View className="flex-1 items-center justify-center gap-item px-margin">
           <Text className="text-center text-[17px] text-foreground">
-            La vidéo de ce titre n'est pas encore disponible.
+            {t.noVideo}
           </Text>
-          <Button onPress={close}>Retour</Button>
+          <Button onPress={close}>{t.back}</Button>
         </View>
       )}
     </View>

@@ -11,25 +11,28 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 export const hairline = StyleSheet.hairlineWidth;
 
 // Hex mirror of the RGB channels in global.css — change a token in both places.
-// The app is used in the dark, so both appearances share the projection-room palette.
+// The app is used in the dark, so both appearances share the cinema-hall palette: black, with one curtain red.
 const night = {
-  background: "#0a0b10",
-  foreground: "#f2f4f3",
-  card: "#14161d",
-  cardForeground: "#f2f4f3",
-  primary: "#8ff2c8",
-  primaryForeground: "#06140e",
-  secondary: "#1c1f28",
-  secondaryForeground: "#f2f4f3",
-  muted: "#1c1f28",
-  mutedForeground: "#9ba1a6",
-  destructive: "#ff6b5e",
+  background: "#050304",
+  foreground: "#f5f1f1",
+  card: "#151012",
+  cardForeground: "#f5f1f1",
+  primary: "#e52238",
+  primaryForeground: "#ffffff",
+  secondary: "#1f181a",
+  secondaryForeground: "#f5f1f1",
+  muted: "#1f181a",
+  mutedForeground: "#aca2a4",
+  destructive: "#ff8a65",
   destructiveForeground: "#1a0503",
-  border: "#262a33",
-  input: "#1a1d25",
+  border: "#2c2225",
+  input: "#1b1517",
 } as const;
 
 export const palette = { light: night, dark: night } as const;
+
+/** The deep shade of the curtain red, used only in the title card of a title without a picture. */
+export const curtainShade = "#6d0a18";
 
 /** The poster-lettering face used for the wordmark and titles. */
 export const displayFont = "BebasNeue_400Regular";

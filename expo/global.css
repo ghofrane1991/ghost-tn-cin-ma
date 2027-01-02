@@ -2,41 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
-/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. GHOST TN: a dark
-   projection room in both appearances, lit by one spectral green. Idea: the posters light the screen. */
+/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. GHOST TN: the cinema hall
+   at night in both appearances, black with one curtain red. Idea: the house lights are down and the curtain is red. */
 @layer base {
   :root {
-    --background: 10 11 16;
-    --foreground: 242 244 243;
-    --card: 20 22 29;
-    --card-foreground: 242 244 243;
-    --primary: 143 242 200;
-    --primary-foreground: 6 20 14;
-    --secondary: 28 31 40;
-    --secondary-foreground: 242 244 243;
-    --muted: 28 31 40;
-    --muted-foreground: 155 161 166;
-    --destructive: 255 107 94;
+    --background: 5 3 4;
+    --foreground: 245 241 241;
+    --card: 21 16 18;
+    --card-foreground: 245 241 241;
+    --primary: 229 34 56;
+    --primary-foreground: 255 255 255;
+    --secondary: 31 24 26;
+    --secondary-foreground: 245 241 241;
+    --muted: 31 24 26;
+    --muted-foreground: 172 162 164;
+    --destructive: 255 138 101;
     --destructive-foreground: 26 5 3;
-    --border: 38 42 51;
-    --input: 26 29 37;
+    --border: 44 34 37;
+    --input: 27 21 23;
   }
 
   .dark:root {
-    --background: 10 11 16;
-    --foreground: 242 244 243;
-    --card: 20 22 29;
-    --card-foreground: 242 244 243;
-    --primary: 143 242 200;
-    --primary-foreground: 6 20 14;
-    --secondary: 28 31 40;
-    --secondary-foreground: 242 244 243;
-    --muted: 28 31 40;
-    --muted-foreground: 155 161 166;
-    --destructive: 255 107 94;
+    --background: 5 3 4;
+    --foreground: 245 241 241;
+    --card: 21 16 18;
+    --card-foreground: 245 241 241;
+    --primary: 229 34 56;
+    --primary-foreground: 255 255 255;
+    --secondary: 31 24 26;
+    --secondary-foreground: 245 241 241;
+    --muted: 31 24 26;
+    --muted-foreground: 172 162 164;
+    --destructive: 255 138 101;
     --destructive-foreground: 26 5 3;
-    --border: 38 42 51;
-    --input: 26 29 37;
+    --border: 44 34 37;
+    --input: 27 21 23;
   }
 }
 

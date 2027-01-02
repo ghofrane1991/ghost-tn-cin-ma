@@ -50,12 +50,12 @@ export type GenreFilter = "all" | GenreKey;
 
 /** The genres a title can have, in display order, with the spellings recognised when reading the column. */
 export const GENRES: { key: GenreKey; fr: string; ar: string; spellings: string[] }[] = [
+  { key: "horror", fr: "Horreur", ar: "رعب", spellings: ["horror", "horreur", "epouvante", "رعب"] },
   { key: "action", fr: "Action", ar: "أكشن", spellings: ["action", "أكشن", "اكشن"] },
   { key: "adventure", fr: "Aventure", ar: "مغامرة", spellings: ["adventure", "aventure", "مغامرة", "مغامرات"] },
   { key: "comedy", fr: "Comédie", ar: "كوميديا", spellings: ["comedy", "comedie", "كوميديا", "كوميدي"] },
   { key: "scifi", fr: "Science-fiction", ar: "خيال علمي", spellings: ["scifi", "sciencefiction", "sf", "خيالعلمي"] },
   { key: "drama", fr: "Drame", ar: "دراما", spellings: ["drama", "drame", "دراما"] },
-  { key: "horror", fr: "Horreur", ar: "رعب", spellings: ["horror", "horreur", "epouvante", "رعب"] },
 ];
 
 /** The genres written in the `genres` column: a comma-separated text or a list, in English, French or Arabic. Unknown words are ignored. */
@@ -154,4 +154,14 @@ export function videoVersions(item: Pick<MediaItem, "video_url" | "video_url_dub
 /** The chosen version, or the first one when the choice is missing or has no link. */
 export function pickVersion(versions: VideoVersion[], key: string | null | undefined): VideoVersion | null {
   return versions.find((version) => version.key === key) ?? versions[0] ?? null;
+}
+
+/** The favourites after a tap on the heart: the title joins at the front, or leaves when it was already there. */
+export function toggleFavoriteId(ids: string[], id: string): string[] {
+  return ids.includes(id) ? ids.filter((other) => other !== id) : [id, ...ids];
+}
+
+/** The favourite titles, most recently added first; a favourite that is no longer in the catalogue is left out. */
+export function favoriteItems(items: MediaItem[], ids: string[]): MediaItem[] {
+  return ids.map((id) => items.find((item) => item.id === id)).filter((item): item is MediaItem => item != null);
 }

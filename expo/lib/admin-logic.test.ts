@@ -98,5 +98,5 @@ test("changing only the genres sends only the genres, and clearing them empties 
 });
 
 test("horror is saved with the other genres", () => {
-  expect(columnsForNew({ ...emptyForm, title: "A", genres: ["horror", "action"] }).genres).toBe("action,horror");
+  expect(columnsForNew({ ...emptyForm, title: "A", genres: ["horror", "action"] }).genres).toBe("horror,action");
 });

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { categoryOf, filterMedia, isVideoFile, type MediaItem, parseGenres, pickVersion, playableUrl, videoVersions } from "./media-logic";
+import { categoryOf, favoriteItems, filterMedia, isVideoFile, type MediaItem, parseGenres, pickVersion, toggleFavoriteId, playableUrl, videoVersions } from "./media-logic";
 
 const item = (id: string, title: string, type: string, description = ""): MediaItem => ({
   id,
@@ -107,7 +107,7 @@ test("genres are read from the column in English, French or Arabic, as text or a
   expect(parseGenres("خيال علمي، مغامرة")).toEqual(["adventure", "scifi"]);
   expect(parseGenres("horror")).toEqual(["horror"]);
   expect(parseGenres("Horreur, رعب")).toEqual(["horror"]);
-  expect(parseGenres("drama,رعب")).toEqual(["drama", "horror"]);
+  expect(parseGenres("drama,رعب")).toEqual(["horror", "drama"]);
   expect(parseGenres("western")).toEqual([]);
   expect(parseGenres(null)).toEqual([]);
   expect(parseGenres(undefined)).toEqual([]);
@@ -125,4 +125,20 @@ test("the genre filter keeps titles that have the genre, within the category", (
   expect(filterMedia(list, "", "serie", "all", "drama").map((i) => i.id)).toEqual(["b"]);
   expect(filterMedia(list, "", "all", "all", "comedy")).toEqual([]);
   expect(filterMedia(list, "", "all", "all", "all")).toHaveLength(3);
+});
+
+test("the heart adds a title to the favourites, newest first, and a second tap removes it", () => {
+  expect(toggleFavoriteId([], "1")).toEqual(["1"]);
+  expect(toggleFavoriteId(["1"], "2")).toEqual(["2", "1"]);
+  expect(toggleFavoriteId(["2", "1"], "2")).toEqual(["1"]);
+});
+
+test("the favourites list shows saved titles in the order they were added, skipping titles no longer in the catalogue", () => {
+  const base = { created_at: null, description: null, poster_url: null, type: "movie" };
+  const list: MediaItem[] = [
+    { ...base, id: "a", title: "Un" },
+    { ...base, id: "b", title: "Deux" },
+  ];
+  expect(favoriteItems(list, ["b", "gone", "a"]).map((i) => i.id)).toEqual(["b", "a"]);
+  expect(favoriteItems(list, [])).toEqual([]);
 });
