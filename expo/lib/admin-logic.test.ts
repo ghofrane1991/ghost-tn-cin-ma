@@ -96,3 +96,7 @@ test("changing only the genres sends only the genres, and clearing them empties 
   });
   expect(columnsChanged({ ...formFromItem(tagged), genres: [] }, tagged)).toEqual({ genres: null });
 });
+
+test("horror is saved with the other genres", () => {
+  expect(columnsForNew({ ...emptyForm, title: "A", genres: ["horror", "action"] }).genres).toBe("action,horror");
+});

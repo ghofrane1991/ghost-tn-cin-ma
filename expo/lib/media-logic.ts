@@ -45,7 +45,7 @@ export function categoryLabel(type: string | null | undefined): string {
   return categoryOf(type) === "serie" ? "Série" : "Film";
 }
 
-export type GenreKey = "action" | "adventure" | "comedy" | "scifi" | "drama";
+export type GenreKey = "action" | "adventure" | "comedy" | "scifi" | "drama" | "horror";
 export type GenreFilter = "all" | GenreKey;
 
 /** The genres a title can have, in display order, with the spellings recognised when reading the column. */
@@ -55,6 +55,7 @@ export const GENRES: { key: GenreKey; fr: string; ar: string; spellings: string[
   { key: "comedy", fr: "Comédie", ar: "كوميديا", spellings: ["comedy", "comedie", "كوميديا", "كوميدي"] },
   { key: "scifi", fr: "Science-fiction", ar: "خيال علمي", spellings: ["scifi", "sciencefiction", "sf", "خيالعلمي"] },
   { key: "drama", fr: "Drame", ar: "دراما", spellings: ["drama", "drame", "دراما"] },
+  { key: "horror", fr: "Horreur", ar: "رعب", spellings: ["horror", "horreur", "epouvante", "رعب"] },
 ];
 
 /** The genres written in the `genres` column: a comma-separated text or a list, in English, French or Arabic. Unknown words are ignored. */

@@ -105,7 +105,10 @@ test("genres are read from the column in English, French or Arabic, as text or a
   expect(parseGenres("Science Fiction, Comédie ; دراما")).toEqual(["comedy", "scifi", "drama"]);
   expect(parseGenres(["Adventure", "أكشن"])).toEqual(["action", "adventure"]);
   expect(parseGenres("خيال علمي، مغامرة")).toEqual(["adventure", "scifi"]);
-  expect(parseGenres("horror")).toEqual([]);
+  expect(parseGenres("horror")).toEqual(["horror"]);
+  expect(parseGenres("Horreur, رعب")).toEqual(["horror"]);
+  expect(parseGenres("drama,رعب")).toEqual(["drama", "horror"]);
+  expect(parseGenres("western")).toEqual([]);
   expect(parseGenres(null)).toEqual([]);
   expect(parseGenres(undefined)).toEqual([]);
 });
