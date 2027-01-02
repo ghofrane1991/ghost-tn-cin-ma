@@ -1,4 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useMemo, useState } from "react";
 import {
@@ -44,6 +45,7 @@ const LANGUAGE_HEADINGS: Record<Exclude<LanguageFilter, "all">, string> = {
 export default function HomeScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { width: windowWidth } = useWindowDimensions();
   const grid = useColumns(150, space.inset);
   const columns = Math.max(2, grid.columns);
@@ -63,13 +65,23 @@ export default function HomeScreen() {
   const header = (
     <View>
       <View style={{ paddingTop: insets.top + space.item }} className="gap-item px-margin pb-inset">
-        <Text
-          accessibilityRole="header"
-          style={{ fontFamily: displayFont, fontSize: 28, lineHeight: 34, letterSpacing: 1.5 }}
-          className="text-foreground"
-        >
-          GHOST <Text className="text-primary">TN</Text>
-        </Text>
+        <View className="flex-row items-center">
+          <Text
+            accessibilityRole="header"
+            style={{ fontFamily: displayFont, fontSize: 28, lineHeight: 34, letterSpacing: 1.5 }}
+            className="flex-1 text-foreground"
+          >
+            GHOST <Text className="text-primary">TN</Text>
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Administration"
+            onPress={() => router.push("/admin")}
+            className="min-h-[44px] min-w-[44px] items-end justify-center active:opacity-60"
+          >
+            <SymbolView {...symbolProps("person.circle")} size={24} tintColor={c.mutedForeground} />
+          </Pressable>
+        </View>
 
         <View className="min-h-[44px] flex-row items-center gap-stack rounded-control bg-input px-item">
           <SymbolView {...symbolProps("magnifyingglass")} size={18} tintColor={c.mutedForeground} />

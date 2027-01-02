@@ -30,7 +30,15 @@
       "expo-image",
       "expo-font",
       "expo-video",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "GHOST TN ouvre vos photos pour que vous choisissiez l'affiche d'un film ou d'une série.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "android": {
       "package": "app.paf0f55fb58b746ce86d84ab42cb6dd5b",
